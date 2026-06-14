@@ -1,0 +1,202 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "lenis/dist/lenis.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-heading: var(--font-sans);
+
+  /* Verba brand + state palette, exact from the app source */
+  --color-violet: var(--violet);
+  --color-violet-lite: var(--violet-lite);
+  --color-glow: var(--glow);
+  --color-blue: var(--blue);
+  --color-cyan: var(--cyan);
+  --color-magenta: var(--magenta);
+  --color-success: var(--success);
+  --color-orange: var(--orange);
+  --color-cream: var(--cream);
+
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+}
+
+/* The page is dark-only; tokens live on :root and .dark alike. */
+:root,
+.dark {
+  /* substrate — dark starry violet (VFBlueMeshHeroBackground) */
+  --background: oklch(9% 0.03 278);
+  --foreground: oklch(95.5% 0.012 85);
+  --card: oklch(15% 0.022 280);
+  --card-foreground: oklch(95.5% 0.012 85);
+  --popover: oklch(17% 0.024 280);
+  --popover-foreground: oklch(95.5% 0.012 85);
+  --primary: oklch(95.5% 0.012 85);
+  --primary-foreground: oklch(12% 0.03 278);
+  --secondary: oklch(21% 0.024 280);
+  --secondary-foreground: oklch(95.5% 0.012 85);
+  --muted: oklch(20% 0.02 280);
+  --muted-foreground: oklch(72% 0.02 280);
+  --accent: oklch(58% 0.2 295);
+  --accent-foreground: oklch(98% 0.01 295);
+  --destructive: oklch(64% 0.21 27);
+  --border: oklch(100% 0 0 / 0.1);
+  --input: oklch(100% 0 0 / 0.14);
+  --ring: oklch(58% 0.2 295);
+  --radius: 0.75rem;
+
+  /* Verba brand + state colors */
+  --violet: oklch(58% 0.2 295);        /* #7C4AED */
+  --violet-lite: oklch(68% 0.18 293);  /* #9C73F6 */
+  --glow: oklch(64% 0.21 290);         /* #6C5CFF */
+  --blue: oklch(63% 0.19 248);         /* #0E8FFF */
+  --cyan: oklch(85% 0.13 205);         /* #2EE8FF */
+  --magenta: oklch(68% 0.27 340);      /* #FF47E6 */
+  --success: oklch(78% 0.16 158);      /* #47DD8A */
+  --orange: oklch(73% 0.17 55);        /* #FF8C1A */
+  --cream: oklch(95.5% 0.012 85);
+  --cream-soft: oklch(78% 0.012 80);
+  --cream-faint: oklch(62% 0.014 280);
+  --hair: oklch(100% 0 0 / 0.08);
+  --hair-strong: oklch(100% 0 0 / 0.14);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    @apply font-sans;
+    background: var(--background);
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    overflow-x: hidden;
+  }
+  ::selection {
+    background: var(--violet);
+    color: white;
+  }
+  /* editorial italic emphasis, matching the app's Georgia vfDisplaySerif */
+  .serif-em {
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+}
+
+/* springy product-launch easing + reveal */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ============================================================
+   Verba MOAT components — Dynamic Island + Floating Chip
+   (recreated from NotchPillView / FloatingChipWindow source)
+   ============================================================ */
+@keyframes vf-wave { 0%,100% { height: 5px } 50% { height: 14px } }
+@keyframes vf-tdot { 0%,100% { transform: translateY(2px); opacity: 0.5 } 50% { transform: translateY(-2px); opacity: 1 } }
+@keyframes vf-shim { 0%,100% { opacity: 0.35; height: 5px } 50% { opacity: 0.9; height: 11px } }
+@keyframes vf-blink { 50% { opacity: 0 } }
+@keyframes vf-pip { 0%,100% { opacity: 1 } 50% { opacity: 0.35 } }
+
+.vf-island {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  background: #000; border-radius: 18px; height: 34px; padding: 0 15px;
+  width: var(--w, 150px);
+  box-shadow: 0 0 0 1px oklch(100% 0 0 / 0.05), 0 10px 44px -8px var(--gc, transparent), inset 0 0 16px var(--gi, transparent);
+  transition: width 0.55s cubic-bezier(0.34,1.32,0.52,1), border-radius 0.55s cubic-bezier(0.34,1.32,0.52,1), box-shadow 0.5s ease;
+}
+.vf-island .mark { display: inline-flex; align-items: flex-end; gap: 1.8px; height: 14px; }
+.vf-island .mark i { width: 2px; border-radius: 1px; background: oklch(95% 0 0 / 0.92); }
+.vf-island .mark i:nth-child(1){height:5px}.vf-island .mark i:nth-child(2){height:9px}.vf-island .mark i:nth-child(3){height:12px}.vf-island .mark i:nth-child(4){height:8px}.vf-island .mark i:nth-child(5){height:5px}
+.vf-island .label { font-size: 11px; font-weight: 600; color: oklch(90% 0 0 / 0.9); white-space: nowrap; }
+.vf-island .wave, .vf-island .dots, .vf-island .check { display: none; }
+.vf-island .wave { align-items: center; gap: 2px; height: 16px; }
+.vf-island .wave i { width: 2.5px; border-radius: 2px; background: linear-gradient(var(--blue), var(--cyan)); height: 5px; animation: vf-wave 0.7s ease-in-out infinite; box-shadow: 0 0 5px var(--blue), 0 0 9px oklch(85% 0.13 205 / 0.4); }
+.vf-island .wave i:nth-child(2){animation-delay:.1s}.vf-island .wave i:nth-child(3){animation-delay:.2s}.vf-island .wave i:nth-child(4){animation-delay:.3s}.vf-island .wave i:nth-child(5){animation-delay:.15s}
+.vf-island .dots { align-items: center; gap: 4px; height: 14px; }
+.vf-island .dots i { width: 4px; height: 4px; border-radius: 50%; background: linear-gradient(var(--violet), var(--magenta)); animation: vf-tdot 0.9s ease-in-out infinite; }
+.vf-island .dots i:nth-child(2){animation-delay:.12s}.vf-island .dots i:nth-child(3){animation-delay:.24s}
+.vf-island .check { color: var(--success); }
+
+.vf-island[data-state="idle"]      { --w: 150px; --gc: oklch(63% 0.19 248 / 0.25); --gi: oklch(63% 0.19 248 / 0.15); }
+.vf-island[data-state="listening"] { --w: 178px; --gc: oklch(63% 0.19 248 / 0.6);  --gi: oklch(63% 0.19 248 / 0.3); }
+.vf-island[data-state="thinking"]  { --w: 150px; --gc: oklch(58% 0.26 305 / 0.6);  --gi: oklch(58% 0.26 305 / 0.3); }
+.vf-island[data-state="done"]      { --w: 132px; --gc: oklch(78% 0.16 158 / 0.55); --gi: oklch(78% 0.16 158 / 0.28); }
+.vf-island[data-state="handsfree"] { --w: 190px; --gc: oklch(73% 0.17 55 / 0.55);  --gi: oklch(73% 0.17 55 / 0.28); }
+.vf-island[data-state="error"]     { --w: 176px; --gc: oklch(64% 0.21 27 / 0.55);  --gi: oklch(64% 0.21 27 / 0.28); }
+.vf-island[data-state="idle"] .mark, .vf-island[data-state="idle"] .label { display: inline-flex; }
+.vf-island[data-state="listening"] .mark, .vf-island[data-state="listening"] .label, .vf-island[data-state="listening"] .wave { display: inline-flex; }
+.vf-island[data-state="thinking"] .label, .vf-island[data-state="thinking"] .dots { display: inline-flex; }
+.vf-island[data-state="done"] .label, .vf-island[data-state="done"] .check { display: inline-flex; }
+.vf-island[data-state="handsfree"] .mark, .vf-island[data-state="handsfree"] .label, .vf-island[data-state="handsfree"] .wave { display: inline-flex; }
+.vf-island[data-state="handsfree"] .wave i { background: linear-gradient(var(--orange), oklch(80% 0.13 60)); box-shadow: 0 0 5px var(--orange); }
+.vf-island[data-state="error"] .label { display: inline-flex; color: oklch(80% 0.12 30); }
+.vf-island[data-state="error"]::before { content: '!'; font-weight: 800; font-size: 13px; color: var(--destructive); }
+
+.vf-island.expanded { flex-direction: column; height: auto; padding: 0; width: 270px !important; border-radius: 22px; align-items: stretch; gap: 0; }
+
+.vf-chip {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 7px;
+  background: #212022; border-radius: 999px; border: 1px solid oklch(100% 0 0 / 0.22);
+  box-shadow: 0 14px 40px -10px oklch(0% 0 0 / 0.7); cursor: grab; user-select: none;
+}
+.vf-chip:active { cursor: grabbing; }
+.vf-chip .side { width: 0; height: 24px; border-radius: 50%; display: grid; place-items: center; color: white; font-size: 12px; opacity: 0; transition: opacity 0.24s, width 0.24s cubic-bezier(0.34,1.32,0.52,1); overflow: hidden; }
+.vf-chip:hover .side { opacity: 0.7; width: 24px; }
+.vf-chip .core { min-width: 30px; height: 28px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 0 12px; }
+.vf-chip .core img { width: 17px; height: 17px; border-radius: 4px; }
+.vf-chip .cwave { display: none; align-items: center; gap: 2px; height: 16px; }
+.vf-chip .cwave i { width: 2px; border-radius: 1px; background: white; height: 5px; }
+.vf-chip .clabel { display: none; font-size: 12px; font-weight: 600; color: oklch(90% 0 0 / 0.86); }
+.vf-chip .ccheck { display: none; color: var(--success); font-size: 12px; }
+.vf-chip .hfdot { display: none; width: 8px; height: 8px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 10px var(--orange); animation: vf-pip 1.6s ease-in-out infinite; }
+.vf-chip[data-cstate="recording"] .core img, .vf-chip[data-cstate="processing"] .core img, .vf-chip[data-cstate="done"] .core img, .vf-chip[data-cstate="handsfree"] .core img { display: none; }
+.vf-chip[data-cstate="recording"] .cwave { display: inline-flex; }
+.vf-chip[data-cstate="recording"] .cwave i { animation: vf-wave 0.7s ease-in-out infinite; }
+.vf-chip[data-cstate="recording"] .cwave i:nth-child(2){animation-delay:.08s}.vf-chip[data-cstate="recording"] .cwave i:nth-child(3){animation-delay:.16s}.vf-chip[data-cstate="recording"] .cwave i:nth-child(4){animation-delay:.24s}.vf-chip[data-cstate="recording"] .cwave i:nth-child(5){animation-delay:.32s}.vf-chip[data-cstate="recording"] .cwave i:nth-child(6){animation-delay:.4s}.vf-chip[data-cstate="recording"] .cwave i:nth-child(7){animation-delay:.2s}
+.vf-chip[data-cstate="processing"] .cwave { display: inline-flex; }
+.vf-chip[data-cstate="processing"] .cwave i { background: oklch(100% 0 0 / 0.5); animation: vf-shim 1s ease-in-out infinite; }
+.vf-chip[data-cstate="processing"] .cwave i:nth-child(2){animation-delay:.1s}.vf-chip[data-cstate="processing"] .cwave i:nth-child(3){animation-delay:.2s}.vf-chip[data-cstate="processing"] .cwave i:nth-child(4){animation-delay:.3s}.vf-chip[data-cstate="processing"] .cwave i:nth-child(5){animation-delay:.4s}.vf-chip[data-cstate="processing"] .cwave i:nth-child(6){animation-delay:.5s}.vf-chip[data-cstate="processing"] .cwave i:nth-child(7){animation-delay:.6s}
+.vf-chip[data-cstate="done"] .clabel, .vf-chip[data-cstate="done"] .ccheck { display: inline-flex; }
+.vf-chip[data-cstate="handsfree"] .cwave { display: inline-flex; }
+.vf-chip[data-cstate="handsfree"] .cwave i { background: var(--orange); animation: vf-wave 0.7s ease-in-out infinite; }
+.vf-chip[data-cstate="handsfree"] .clabel { display: inline-flex; font-size: 9px; letter-spacing: 0.08em; }
+.vf-chip[data-cstate="handsfree"] .hfdot { display: inline-block; }
+
+.vf-blink { animation: vf-blink 1s steps(1) infinite; }
+
+/* constant-speed app-icon marquee (independent of scroll) */
+@keyframes appmarq { from { transform: translateX(0); } to { transform: translateX(-50%); } }
